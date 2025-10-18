@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Log In{% endblock %}
+
+{% block header %}
+<h1 class="text-center">Login</h1>
+{% endblock %}
+
+{% block content %}
+<form method="post" class="container-md">
+    <div class="form-floating mb-3">
+        <input required type="email" id="email-input" name="email" class="form-control">
+        <label for="email-input">Email</label>
+    </div>
+    <div class="form-floating mb-3">
+        <input required type="password" id="password-input" name="password" class="form-control">
+        <label for="password-input">Password</label>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
+    <p class="text-center">Don't already have an account? <a href="/auth/register">Register</a></p>
+</form>
+{% endblock %}
