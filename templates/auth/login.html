@@ -7,15 +7,21 @@
 {% endblock %}
 
 {% block content %}
-<form method="post" class="container-md">
+<form method="post" class="container w-50">
+    {{ form.csrf_token }}
+    {% if form.csrf_token.errors %}
+    <div class="warning">You have submitted an invalid CSRF token</div>
+    {% endif %}
+    {% for field in form %}
+    {% if field.type != 'CSRFTokenField' %}
     <div class="form-floating mb-3">
-        <input required type="email" id="email-input" name="email" class="form-control">
-        <label for="email-input">Email</label>
+        <input name="{{ field.name }}" id="{{ field.id }}" type="{{  "password" if field.type=="PasswordField"
+            else "email" if field.type=="EmailField" else "date" if field.type=="DateField" else "text" }}"
+            class="form-control" autocomplete="off" />
+        {{ field.label }}
     </div>
-    <div class="form-floating mb-3">
-        <input required type="password" id="password-input" name="password" class="form-control">
-        <label for="password-input">Password</label>
-    </div>
+    {% endif %}
+    {% endfor %}
     <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
     <p class="text-center">Don't already have an account? <a href="/auth/register">Register</a></p>
 </form>

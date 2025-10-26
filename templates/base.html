@@ -13,11 +13,13 @@
 </head>
 
 <body>
-    <nav class="pt-2 pb-5">
+    <nav class="pt-2 pb-5 flex justify-content-between">
         <ul class="nav nav-pills justify-content-end align-items-center">
-            {% if session["current_user"] %}
-            <li class="nav-item me-3"><span style="font-size: large; font-family: monospace;">{{ session["current_user"].name }}</span></li>
-            <li class="nav-item me-3 rounded bg-danger"><a class="nav-link text-white" href="{{ url_for('auth.logout') }}">Log
+            {% if current_user.is_authenticated %}
+            <li class="nav-item me-3"><span class="font-monospace">Welcome {{ "Dr. " if current_user.type == "doctor"
+                    else "" }}{{ current_user.username }}</span></li>
+            <li class="nav-item me-3 rounded bg-danger"><a class="nav-link text-white"
+                    href="{{ url_for('auth.logout') }}">Log
                     Out</a></li>
             {% else %}
             <li class="nav-item me-3"><a
@@ -38,6 +40,7 @@
         {% endfor %}
         {% block content %}{% endblock %}
     </section>
+    {% block scripts %}{% endblock %}
 </body>
 
 </html>

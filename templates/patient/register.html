@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block header %}
+<h1 class="text-center">Patient Registration</h1>
+{% endblock %}
+
+{% block content %}
+<form method="post" class="container-md w-50">
+    {{ form.csrf_token }}
+    {% if form.csrf_token.errors %}
+    <div class="warning">You have submitted an invalid CSRF token</div>
+    {% endif %}
+
+    {% for field in form %}
+
+    {% if field.name == 'birthday' %}
+    <div class="input-group mb-3">
+        <input name="{{ field.name }}" id="{{ field.id }}" type="date" class="form-control" />
+        <label for="{{ field.id }}" class="input-group-text">{{ field.label.text }}</label>
+    </div>
+    {% elif field.type != 'CSRFTokenField' %}
+    <div class="form-floating mb-3">
+        <input name="{{ field.name }}" id="{{ field.id }}" type="{{  "password" if field.type=="PasswordField"
+            else "email" if field.type=="EmailField" else "text" }}" class="form-control" autocomplete="off" />
+        {{ field.label }}
+    </div>
+    {% endif %}
+
+    {% endfor %}
+    <button type="submit" class="btn btn-primary w-100 mb-3">Register</button>
+    <p class="text-center">Already have an account? <a href="/auth/login">Login</a></p>
+</form>
+{% endblock %}
