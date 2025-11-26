@@ -1,0 +1,176 @@
+{% from 'partials/pagination.html' import render_pagination %}
+{% extends 'base.html' %}
+
+{% block title %}Dr. {{ doctor.username }}{% endblock %}
+
+{% block header %}
+<div class="d-flex align-items-center mb-3">
+    <button onclick="history.back()" class="btn btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i> Back
+    </button>
+    <h3 class="mb-0">Doctor Profile</h3>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-4 border-secondary">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-person-circle display-1 text-primary"></i>
+                    </div>
+                    <h4 class="card-title">{{ doctor.username }}</h4>
+                    <p class="text-body-secondary mb-1">{{ doctor.department.name if doctor.department else 'No
+                        Department' }}
+                    </p>
+                    <hr class="border-secondary">
+                    <div class="text-start">
+                        <div class="mb-2">
+                            <strong>Experience:</strong> {{ doctor.experience }} years
+                        </div>
+                        <div class="mb-2">
+                            <strong>Email:</strong> {{ doctor.email }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Gender:</strong> {{ doctor.gender.name|capitalize if doctor.gender else 'N/A' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card mb-4 border-secondary">
+                <div class="card-header bg-body-tertiary border-secondary">
+                    <h5 class="mb-0">About</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ doctor.description }}</p>
+                </div>
+            </div>
+
+            <div class="card border-secondary mb-4">
+                <div class="card-header bg-body-tertiary border-secondary">
+                    <h5 class="mb-0">Upcoming Availability</h5>
+                </div>
+                <div class="card-body">
+                    {% if availabilities.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-dark align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    {% if current_user.type == 'patient' %}
+                                    <th>Action</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for availability in availabilities.items %}
+                                <tr>
+                                    <td>{{ availability.date }}</td>
+                                    <td>{{ availability.start_time }}</td>
+                                    <td>{{ availability.end_time }}</td>
+                                    {% if current_user.type == 'patient' %}
+                                    <td>
+                                        <form
+                                            action="{{ url_for('doctor.book_appointment', availability_id=availability.id) }}"
+                                            method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-calendar-check"></i> Book
+                                            </button>
+                                        </form>
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Availability Pagination -->
+                    {{ render_pagination(availabilities, 'doctor.view_doctor_profile', page_param='avail_page',
+                    id=doctor.id, page=appointments.page) }}
+
+                    {% else %}
+                    <div class="text-center py-3 text-body-secondary">
+                        <p class="mb-0">No upcoming availability.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-secondary">
+                <div class="card-header bg-body-tertiary border-secondary">
+                    <h5 class="mb-0">Appointments</h5>
+                </div>
+                <div class="card-body">
+                    {% if appointments.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-dark align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Patient</th>
+                                    <th>Status</th>
+                                    {% if current_user.type in ['doctor', 'admin'] %}
+                                    <th>Actions</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in appointments.items %}
+                                <tr>
+                                    <td>{{ appointment.date_time.date if appointment.date_time else 'N/A' }}</td>
+                                    <td>
+                                        {% if appointment.date_time %}
+                                        {{ appointment.date_time.start_time }} - {{ appointment.date_time.end_time }}
+                                        {% else %}
+                                        <span class="text-body-secondary">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ appointment.patient.username if appointment.patient else 'Unknown' }}</td>
+                                    <td>
+                                        {% set status_color = 'success' if appointment.status.value == 'Completed' else
+                                        'primary' if appointment.status.value == 'Upcoming' else 'danger' %}
+                                        <span class="badge bg-{{ status_color }} bg-opacity-75 text-white">
+                                            {{ appointment.status.value }}
+                                        </span>
+                                    </td>
+                                    {% if current_user.type in ['doctor', 'admin'] %}
+                                    <td>
+                                        {% if appointment.status.value == 'Upcoming' %}
+                                        <form action="{{ url_for('doctor.cancel_appointment', id=appointment.id) }}"
+                                            method="POST" class="d-inline"
+                                            onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {{ render_pagination(appointments, 'doctor.view_doctor_profile', page_param='page', id=doctor.id,
+                    avail_page=availabilities.page) }}
+
+                    {% else %}
+                    <div class="text-center py-3 text-body-secondary">
+                        <p class="mb-0">No appointments scheduled.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

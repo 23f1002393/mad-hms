@@ -1,0 +1,71 @@
+{% from 'partials/pagination.html' import render_pagination %}
+{% extends 'base.html' %}
+
+{% block title %}Paitent History{% endblock %}
+
+{% block header %}
+<div class="d-flex align-items-center mb-3">
+    <button onclick="history.back()" class="btn btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i> Back
+    </button>
+    <h3 class="mb-0">Patient History</h3>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card border-secondary">
+    <div class="card-header bg-body-tertiary border-secondary">
+        <h5 class="mb-0">Visit History</h5>
+    </div>
+    <div class="card-body">
+        <p class="mb-3">Patient Name: {{current_user.username}}</p>
+        {% if visits.items %}
+        <div class="table-responsive">
+            <table class="table table-hover table-dark align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Visit No.</th>
+                        <th scope="col">Doctor</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Diagnosis</th>
+                        <th scope="col">Prescription</th>
+                        <th scope="col">Treatment Notes</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for visit in visits.items %}
+                    <tr>
+                        <th scope="row">{{ (visits.page - 1) * visits.per_page + loop.index }}</th>
+                        <td>{{ 'Dr. ' + visit.doctor.username if visit.doctor else 'N/A' }}</td>
+                        <td>
+                            {% set status_color = 'success' if visit.status.value == 'Completed' else 'primary' if
+                            visit.status.value == 'Upcoming' else 'danger' %}
+                            <span class="badge bg-{{ status_color }} bg-opacity-75 text-white">
+                                {{ visit.status.value }}
+                            </span>
+                        </td>
+                        <td>{{ visit.treatment.diagnosis if visit.treatment and visit.treatment.diagnosis else 'N/A' }}
+                        </td>
+                        <td>{{ visit.treatment.prescription if visit.treatment and visit.treatment.prescription else
+                            'N/A' }}</td>
+                        <td>{{ visit.treatment.notes if visit.treatment and visit.treatment.notes else 'N/A' }}</td>
+                        <td>
+                            <a href="{{ url_for('patient.view_treatment', id=visit.id) }}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {{ render_pagination(visits, 'patient.patient_history') }}
+        {% else %}
+        <p class="text-body-secondary mb-0">No visit history found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

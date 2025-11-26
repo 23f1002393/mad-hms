@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Treatment Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Treatment Details</h2>
+        <button onclick="history.back()" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </button>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Appointment with {{ appointment.patient.username }}</h5>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <p><strong>Date:</strong> {{ appointment.date_time.date }}</p>
+                    <p><strong>Time:</strong> {{ appointment.date_time.start_time.strftime('%H:%M') }} - {{
+                        appointment.date_time.end_time.strftime('%H:%M') }}</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p><strong>Status:</strong>
+                        <span
+                            class="badge bg-{{ 'success' if appointment.status.value == 'Completed' else 'warning' if appointment.status.value == 'Upcoming' else 'danger' }}">
+                            {{ appointment.status.value }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <form action="{{ url_for('doctor.update_treatment', id=appointment.id) }}" method="POST">
+                <div class="mb-3">
+                    <label for="diagnosis" class="form-label">Diagnosis</label>
+                    <textarea class="form-control bg-dark text-light border-secondary" id="diagnosis" name="diagnosis"
+                        rows="3"
+                        required>{{ appointment.treatment.diagnosis if appointment.treatment else '' }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="prescription" class="form-label">Prescription</label>
+                    <textarea class="form-control bg-dark text-light border-secondary" id="prescription"
+                        name="prescription" rows="3"
+                        required>{{ appointment.treatment.prescription if appointment.treatment else '' }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Medicines</label>
+                    <div id="medicine-container">
+                        {% if appointment.treatment and appointment.treatment.medicines %}
+                        {% for item in appointment.treatment.medicines %}
+                        <div class="medicine-item card p-3 mb-2 bg-dark text-light border-secondary">
+                            <div class="row align-items-center">
+                                <div class="col-md-4">
+                                    <select class="form-select bg-dark text-light border-secondary"
+                                        name="medicine_ids[]" required>
+                                        <option value="" disabled>Select Medicine</option>
+                                        {% for med in medicines %}
+                                        <option value="{{ med.id }}" {% if med.id==item.medicine_id %}selected{% endif
+                                            %}>{{ med.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex gap-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                name="morning_{{ item.medicine_id }}"
+                                                id="morning_{{ item.medicine_id }}" {% if item.morning %}checked{% endif
+                                                %}>
+                                            <label class="form-check-label"
+                                                for="morning_{{ item.medicine_id }}">Morning</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                name="afternoon_{{ item.medicine_id }}"
+                                                id="afternoon_{{ item.medicine_id }}" {% if item.afternoon %}checked{%
+                                                endif %}>
+                                            <label class="form-check-label"
+                                                for="afternoon_{{ item.medicine_id }}">Afternoon</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                name="night_{{ item.medicine_id }}" id="night_{{ item.medicine_id }}" {%
+                                                if item.night %}checked{% endif %}>
+                                            <label class="form-check-label"
+                                                for="night_{{ item.medicine_id }}">Night</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 text-end">
+                                    <button type="button" class="btn btn-danger btn-sm remove-medicine"><i
+                                            class="bi bi-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                    <button type="button" class="btn btn-outline-primary mt-2" id="add-medicine-btn">
+                        <i class="bi bi-plus-circle"></i> Add Medicine
+                    </button>
+                </div>
+
+                <div class="mb-3">
+                    <label for="notes" class="form-label">Notes</label>
+                    <textarea class="form-control bg-dark text-light border-secondary" id="notes" name="notes"
+                        rows="3">{{ appointment.treatment.notes if appointment.treatment else '' }}</textarea>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="submit" name="action" value="save" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                    {% if appointment.status.value != 'Completed' and appointment.status.value != 'Cancelled' %}
+                    <button type="submit" name="action" value="complete" class="btn btn-success"
+                        onclick="return confirm('Are you sure you want to mark this appointment as completed?')">
+                        <i class="bi bi-check-circle"></i> Complete Appointment
+                    </button>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const container = document.getElementById('medicine-container');
+        const addBtn = document.getElementById('add-medicine-btn');
+
+        function updateCheckboxNames(row) {
+            const select = row.querySelector('select');
+            const medId = select.value;
+            const checkboxes = row.querySelectorAll('input[type="checkbox"]');
+
+            checkboxes.forEach(cb => {
+                const type = cb.nextElementSibling.textContent.toLowerCase();
+                cb.name = `${type}_${medId}`;
+                cb.id = `${type}_${medId}_${Math.random().toString(36).substr(2, 9)}`; // unique ID for label
+                cb.nextElementSibling.setAttribute('for', cb.id);
+            });
+        }
+
+        addBtn.addEventListener('click', function () {
+            const div = document.createElement('div');
+            div.className = 'medicine-item card p-3 mb-2 bg-dark text-light border-secondary';
+            div.innerHTML = `
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <select class="form-select bg-dark text-light border-secondary" name="medicine_ids[]" required>
+                            <option value="" selected disabled>Select Medicine</option>
+                            {% for med in medicines %}
+                                <option value="{{ med.id }}">{{ med.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox">
+                                <label class="form-check-label">Morning</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox">
+                                <label class="form-check-label">Afternoon</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox">
+                                <label class="form-check-label">Night</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <button type="button" class="btn btn-danger btn-sm remove-medicine"><i class="bi bi-trash"></i></button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+
+            // Add event listener for select change to update checkbox names
+            const select = div.querySelector('select');
+            select.addEventListener('change', function () {
+                updateCheckboxNames(div);
+            });
+
+            // Add remove listener
+            div.querySelector('.remove-medicine').addEventListener('click', function () {
+                div.remove();
+            });
+        });
+
+        // Attach listeners to existing items
+        document.querySelectorAll('.medicine-item').forEach(item => {
+            item.querySelector('.remove-medicine').addEventListener('click', function () {
+                item.remove();
+            });
+
+            const select = item.querySelector('select');
+            select.addEventListener('change', function () {
+                updateCheckboxNames(item);
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Treatment Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Treatment Details</h2>
+        <a href="{{ url_for('patient.patient_history') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to History
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Appointment with Dr. {{ appointment.doctor.username }}</h5>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <p><strong>Date:</strong> {{ appointment.date_time.date }}</p>
+                    <p><strong>Time:</strong> {{ appointment.date_time.start_time.strftime('%H:%M') }} - {{ appointment.date_time.end_time.strftime('%H:%M') }}</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p><strong>Status:</strong> 
+                        <span class="badge bg-{{ 'success' if appointment.status.value == 'Completed' else 'warning' if appointment.status.value == 'Upcoming' else 'danger' }}">
+                            {{ appointment.status.value }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            {% if appointment.treatment %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Diagnosis</label>
+                    <div class="p-3 bg-light rounded border">
+                        {{ appointment.treatment.diagnosis }}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Prescription</label>
+                    <div class="p-3 bg-light rounded border">
+                        {{ appointment.treatment.prescription }}
+                    </div>
+                </div>
+                
+                {% if appointment.treatment.medicines %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Medicines</label>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th class="text-center">Morning</th>
+                                    <th class="text-center">Afternoon</th>
+                                    <th class="text-center">Night</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in appointment.treatment.medicines %}
+                                <tr>
+                                    <td>{{ item.medicine.name }}</td>
+                                    <td class="text-center">
+                                        {% if item.morning %}
+                                            <i class="bi bi-check-circle-fill text-success"></i>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if item.afternoon %}
+                                            <i class="bi bi-check-circle-fill text-success"></i>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if item.night %}
+                                            <i class="bi bi-check-circle-fill text-success"></i>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Notes</label>
+                    <div class="p-3 bg-light rounded border">
+                        {{ appointment.treatment.notes or 'No additional notes.' }}
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> No treatment details available yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

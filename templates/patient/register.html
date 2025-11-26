@@ -3,7 +3,7 @@
 {% block title %}Register{% endblock %}
 
 {% block header %}
-<h1 class="text-center">Patient Registration</h1>
+<h3>Patient Registration</h3>
 {% endblock %}
 
 {% block content %}
@@ -17,13 +17,13 @@
 
     {% if field.name == 'birthday' %}
     <div class="input-group mb-3">
-        <input name="{{ field.name }}" id="{{ field.id }}" type="date" class="form-control" />
+        <input name="{{ field.name }}" id="{{ field.id }}" type="date" class="form-control" required />
         <label for="{{ field.id }}" class="input-group-text">{{ field.label.text }}</label>
     </div>
     {% elif field.type != 'CSRFTokenField' %}
     <div class="form-floating mb-3">
-        <input name="{{ field.name }}" id="{{ field.id }}" type="{{  "password" if field.type=="PasswordField"
-            else "email" if field.type=="EmailField" else "text" }}" class="form-control" autocomplete="off" />
+        <input name="{{ field.name }}" id="{{ field.id }}" type="{{  " password" if field.type=="PasswordField"
+            else "email" if field.type=="EmailField" else "text" }}" class="form-control" autocomplete="off" required />
         {{ field.label }}
     </div>
     {% endif %}

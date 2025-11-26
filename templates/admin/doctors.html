@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Doctors{% endblock %}
+
+{% block header %}
+<div class="d-flex justify-content-between align-items-center">
+    <h1>Manage Doctors</h1>
+    <a href="{{ url_for('admin.new_doctor') }}" class="btn btn-success">Add New Doctor</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doctor in pagination.items %}
+            <tr>
+                <td>{{ doctor.id }}</td>
+                <td>{{ doctor.username }}</td>
+                <td>{{ doctor.email }}</td>
+                <td>{{ doctor.department.name }}</td>
+                <td>
+                    {% if doctor.is_blacklisted %}
+                    <span class="badge bg-danger">Blacklisted</span>
+                    {% else %}
+                    <span class="badge bg-success">Active</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#editDoctorModal{{ doctor.id }}">
+                        Edit
+                    </button>
+                    <form action="{{ url_for('admin.blacklist_doctor', id=doctor.id) }}" method="POST" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        {% if doctor.is_blacklisted %}
+                        <button type="submit" class="btn btn-sm btn-warning">Whitelist</button>
+                        {% else %}
+                        <button type="submit" class="btn btn-sm btn-dark">Blacklist</button>
+                        {% endif %}
+                    </form>
+                    <form action="{{ url_for('admin.delete_doctor', id=doctor.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+
+            <!-- Edit Modal -->
+            <div class="modal fade" id="editDoctorModal{{ doctor.id }}" tabindex="-1" aria-labelledby="editDoctorModalLabel{{ doctor.id }}" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="editDoctorModalLabel{{ doctor.id }}">Edit Doctor</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form action="{{ url_for('admin.edit_doctor', id=doctor.id) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Name</label>
+                                    <input type="text" class="form-control" name="username" value="{{ doctor.username }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" name="email" value="{{ doctor.email }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="experience" class="form-label">Experience (Years)</label>
+                                    <input type="number" class="form-control" name="experience" value="{{ doctor.experience }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Description</label>
+                                    <textarea class="form-control" name="description">{{ doctor.description }}</textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="submit" class="btn btn-primary">Save changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% include 'partials/pagination.html' %}
+{% endblock %}

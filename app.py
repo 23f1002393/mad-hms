@@ -2,7 +2,8 @@ import os
 import secrets
 
 from flask_restful import Api
-from flask import Flask, render_template
+from werkzeug.exceptions import Unauthorized
+from flask import Flask, render_template, redirect, url_for, flash, request
 
 from api.department import DepartmentResource
 from api.doctor import DoctorResource
@@ -15,8 +16,12 @@ from routes.auth import router as auth_bp
 from routes.admin import router as admin_bp
 from routes.doctor import router as doctor_bp
 from routes.patient import router as patient_bp
+from routes.department import router as department_bp
+
+from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
+csrf = CSRFProtect(app)
 
 app.config.update(
     {
@@ -39,11 +44,19 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(doctor_bp)
 app.register_blueprint(patient_bp)
+app.register_blueprint(department_bp)
 
 api = Api(app)
 api.add_resource(DoctorResource, "/api/doctors", "/api/doctors/<int:id>")
 api.add_resource(PatientResource, "/api/patients", "/api/patients/<int:id>")
 api.add_resource(DepartmentResource, "/api/departments", "/api/departments/<int:id>")
+
+
+@app.errorhandler(Unauthorized)
+def handle_unauthorized(error: Unauthorized):
+    flash("Please login to access dashboard!", category="message")
+    return redirect(url_for("auth.login", next=request.full_path))
+
 
 if __name__ == "__main__":
     app.run()

@@ -1,44 +1,19 @@
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import DeclarativeBase, scoped_session, sessionmaker
+from sqlalchemy.orm import DeclarativeBase
 
-from datetime import date
-from werkzeug.security import generate_password_hash
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
 
 
 class Model(DeclarativeBase): ...
 
 
-engine = create_engine("sqlite:///test.db")
-db_session = scoped_session(sessionmaker(bind=engine))
+db = SQLAlchemy(model_class=Model)
 
 
-def init_db(app):
+def init_db(app: Flask):
+    db.init_app(app)
     with app.app_context():
         import models
 
-        Model.metadata.create_all(engine)
-
-        if not db_session.scalar(
-            select(models.Admin).where(models.Admin.email == "admin@hms.com")
-        ):
-            admin_user = models.Admin(
-                username="HMS Admin",
-                email="admin@hms.com",
-                password=generate_password_hash("admin_password"),
-                birthday=date(year=2004, month=8, day=5),
-            )
-            db_session.add(admin_user)
-            db_session.commit()
-
-            for department in [
-                {"name": "Cardiology", "description": "Heart related treatments"},
-                {"name": "Neurology", "description": "Brain and nervous system"},
-                {"name": "Pediatrics", "description": "Child healthcare"},
-                {"name": "Orthopedics", "description": "Bone and muscle care"},
-                {"name": "Dermatology", "description": "Skin related treatments"},
-            ]:
-                dept = models.Department(
-                    name=department["name"], description=department["description"]
-                )
-                db_session.add(dept)
-            db_session.commit()
+        db.create_all()
+        models.seed_database(db)

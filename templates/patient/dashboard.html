@@ -1,0 +1,111 @@
+{% from 'partials/pagination.html' import render_pagination %}
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block header %}
+<h3>Patient Dashboard</h3>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card border-secondary mb-4">
+            <div class="card-header bg-body-tertiary border-secondary">
+                <h5 class="mb-0">Departments</h5>
+            </div>
+            <div class="card-body">
+                {% if dept_page.items %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-dark align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for dept in dept_page.items %}
+                            <tr>
+                                <td>{{ dept.name }}</td>
+                                <td>{{ dept.description }}</td>
+                                <td>
+                                    <a href="{{ url_for('department.view_department_profile', id=dept.id) }}"
+                                        class="btn btn-sm btn-primary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Departments Pagination -->
+                {{ render_pagination(dept_page, 'patient.dashboard', page_param='dpage', dlimit=dept_page.per_page,
+                alimit=appoint_page.per_page, apage=appoint_page.page) }}
+                {% else %}
+                <p class="text-body-secondary mb-0">No departments found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-secondary mb-4">
+            <div class="card-header bg-body-tertiary border-secondary">
+                <h5 class="mb-0">Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if appoint_page.items %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-dark align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in appoint_page.items %}
+                            <tr>
+                                <td>{{ appt.doctor.username }}</td>
+                                <td>
+                                    {% if appt.date_time %}
+                                    {{ appt.date_time.date }} {{ appt.date_time.start_time }}
+                                    {% else %}
+                                    <span class="text-body-secondary">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% set status_color = 'success' if appt.status.value == 'Completed' else 'primary'
+                                    if appt.status.value == 'Upcoming' else 'danger' %}
+                                    <span class="badge bg-{{ status_color }} bg-opacity-75 text-white">
+                                        {{ appt.status.value }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <form action="{{ url_for('patient.cancel_appointment', id=appt.id) }}" method="POST"
+                                        class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Are you sure you want to cancel this appointment?')">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Appointments Pagination -->
+                {{ render_pagination(appoint_page, 'patient.dashboard', page_param='apage',
+                alimit=appoint_page.per_page, dlimit=dept_page.per_page, dpage=dept_page.page) }}
+                {% else %}
+                <p class="text-body-secondary mb-0">No upcoming appointments.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

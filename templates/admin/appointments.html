@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Upcoming Appointments{% endblock %}
+
+{% block header %}
+<h1>Upcoming Appointments</h1>
+{% endblock %}
+
+{% block content %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Doctor</th>
+                <th>Patient</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in pagination.items %}
+            <tr>
+                <td>{{ appointment.id }}</td>
+                <td>{{ appointment.date_time.date }}</td>
+                <td>{{ appointment.date_time.start_time }} - {{ appointment.date_time.end_time }}</td>
+                <td>{{ appointment.doctor.username }}</td>
+                <td>{{ appointment.patient.username }}</td>
+                <td>
+                    {% if appointment.status.value == 'Upcoming' %}
+                    <span class="badge bg-primary">{{ appointment.status.value }}</span>
+                    {% elif appointment.status.value == 'Completed' %}
+                    <span class="badge bg-success">{{ appointment.status.value }}</span>
+                    {% elif appointment.status.value == 'Cancelled' %}
+                    <span class="badge bg-danger">{{ appointment.status.value }}</span>
+                    {% else %}
+                    <span class="badge bg-secondary">{{ appointment.status.value }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('admin.patient_history', id=appointment.patient.id) }}" class="btn btn-sm btn-info">View History</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% include 'partials/pagination.html' %}
+{% endblock %}

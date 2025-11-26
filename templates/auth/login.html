@@ -17,7 +17,7 @@
     <div class="form-floating mb-3">
         <input name="{{ field.name }}" id="{{ field.id }}" type="{{  "password" if field.type=="PasswordField"
             else "email" if field.type=="EmailField" else "date" if field.type=="DateField" else "text" }}"
-            class="form-control" autocomplete="off" />
+            class="form-control"/>
         {{ field.label }}
     </div>
     {% endif %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Profile{% endblock %}
+
+{% block header %}
+<div class="d-flex align-items-center mb-3">
+    <button onclick="history.back()" class="btn btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i> Back
+    </button>
+    <h3 class="mb-0">Patient Profile</h3>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card border-secondary">
+        <div class="card-body text-center">
+            <div class="mb-3">
+                <i class="bi bi-person-circle display-1 text-info"></i>
+            </div>
+            <h4 class="card-title">{{ patient.username }}</h4>
+            <p class="text-body-secondary mb-1">Patient</p>
+            <hr class="border-secondary">
+            <div class="row text-start justify-content-center">
+                <div class="col-md-6">
+                    <div class="mb-2">
+                        <strong>Email:</strong> {{ patient.email }}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Date of Birth:</strong> {{ patient.dob }}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Gender:</strong> {{ patient.gender.name|capitalize }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

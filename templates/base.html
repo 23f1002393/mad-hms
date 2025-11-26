@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" style="color-scheme: light dark;">
+<html lang="en" data-bs-theme="dark">
 
 <head>
     <meta charset="UTF-8" />
@@ -7,40 +7,79 @@
     <title>HMS | {% block title %}{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
 </head>
 
 <body>
-    <nav class="pt-2 pb-5 flex justify-content-between">
-        <ul class="nav nav-pills justify-content-end align-items-center">
-            {% if current_user.is_authenticated %}
-            <li class="nav-item me-3"><span class="font-monospace">Welcome {{ "Dr. " if current_user.type == "doctor"
-                    else "" }}{{ current_user.username }}</span></li>
-            <li class="nav-item me-3 rounded bg-danger"><a class="nav-link text-white"
-                    href="{{ url_for('auth.logout') }}">Log
-                    Out</a></li>
-            {% else %}
-            <li class="nav-item me-3"><a
-                    class="nav-link{% if request.path == url_for('auth.register') %} active{% endif %}"
-                    href="{{ url_for('auth.register') }}">Register</a></li>
-            <li class="nav-item me-3"><a
-                    class="nav-link {% if request.path == url_for('auth.login') %} active{% endif %}"
-                    href="{{ url_for('auth.login') }}">Log In</a></li>
-            {% endif %}
-        </ul>
-    </nav>
-    <section class="container">
-        <header>
+    {% include 'partials/navbar.html' %}
+
+    <main class="container">
+        <div class="mb-4">
             {% block header %}{% endblock %}
-        </header>
-        {% for message in get_flashed_messages() %}
-        <div class="flask">{{ message }}</div>
-        {% endfor %}
+        </div>
+        {# Toast notifications container (positioned top-end) #}
+        <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            {# Map categories to Bootstrap contextual colors #}
+            {% set color_map = {
+            'error': 'danger',
+            'warning': 'warning',
+            'info': 'info',
+            'success': 'success'
+            } %}
+            {% set label_map = {
+            'error': 'Error',
+            'warning': 'Warning',
+            'info': 'Info',
+            'success': 'Success'
+            } %}
+            {% set icon_map = {
+            'error': '⛔',
+            'warning': '⚠️',
+            'info': 'ℹ️',
+            'success': '✅'
+            } %}
+            {% set level = color_map.get(category, 'secondary') %}
+            {% set label = label_map.get(category, 'Notice') %}
+            {% set icon = icon_map.get(category, '🔔') %}
+            <div class="toast border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true"
+                data-bs-autohide="true" data-bs-delay="3000">
+                <div class="toast-header bg-{{ level }} text-white">
+                    <span class="me-2" aria-hidden="true">{{ icon }}</span>
+                    <strong class="me-auto">{{ label }}</strong>
+                    <small class="text-white-50">{{ (now() if now is defined else '') }}</small>
+                    <button type="button" class="btn-close btn-close-white ms-2 mb-1" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+                <div class="toast-body bg-body-tertiary text-white">
+                    {{ message|striptags }}
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
         {% block content %}{% endblock %}
-    </section>
-    {% block scripts %}{% endblock %}
+    </main>
+    <script>
+        // Initialize all toasts on page load, showing them sequentially for better UX
+        document.addEventListener('DOMContentLoaded', function () {
+            var toastElList = Array.prototype.slice.call(document.querySelectorAll('.toast'));
+            toastElList.forEach(function (toastEl, idx) {
+                // stagger appearance slightly
+                setTimeout(function () {
+                    var t = new bootstrap.Toast(toastEl);
+                    t.show();
+                }, idx * 250);
+            });
+        });
+    </script>
 </body>
 
 </html>

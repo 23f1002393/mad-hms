@@ -2,7 +2,7 @@ from datetime import date
 
 from sqlalchemy import select
 
-from database import db_session
+from database import db
 from models import Department, Doctor
 
 from flask_restful import Resource
@@ -18,7 +18,7 @@ class DoctorResource(Resource):
         limit = request.args.get("limit", 10, type=int)
 
         if id is not None:
-            doctor = db_session.execute(
+            doctor = db.session.execute(
                 select(Doctor).where(Doctor.id == id)
             ).scalar_one_or_none()
             if doctor is None:
@@ -32,7 +32,7 @@ class DoctorResource(Resource):
                 "department_id": doctor.department_id,
             }
 
-        total = len(db_session.execute(select(Doctor)).scalars().all())
+        total = len(db.session.execute(select(Doctor)).scalars().all())
         doctors = [
             {
                 "id": doctor.id,
@@ -41,7 +41,7 @@ class DoctorResource(Resource):
                 "birthday": doctor.birthday.isoformat(),
                 "department_id": doctor.department_id,
             }
-            for doctor in db_session.execute(select(Doctor).offset(offset).limit(limit))
+            for doctor in db.session.execute(select(Doctor).offset(offset).limit(limit))
             .scalars()
             .all()
         ]
@@ -67,7 +67,7 @@ class DoctorResource(Resource):
 
         birthday = date.fromisoformat(birthday)
 
-        department_id = db_session.execute(
+        department_id = db.session.execute(
             select(Department).where(Department.name == department)
         ).scalar_one()
         if department_id is None:
@@ -78,7 +78,7 @@ class DoctorResource(Resource):
         user = Doctor(
             department_id, username, generate_password_hash(password), email, birthday
         )
-        db_session.add(user)
-        db_session.commit()
+        db.session.add(user)
+        db.session.commit()
 
         return redirect(url_for("auth.login"))

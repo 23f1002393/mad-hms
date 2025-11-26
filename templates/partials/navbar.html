@@ -1,0 +1,43 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">HMS</a>
+        <button class="navbar-toggler " type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+            aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                {% if current_user.is_authenticated %}
+                <li class="nav-item">
+                    <a href={{ url_for('doctor.view_doctor_profile', id=current_user.id) if current_user.type=="doctor" else url_for('patient.view_profile', id=current_user.id) }}
+                        class="nav-link me-3 rounded-circle bg-secondary w-75 h-75 d-flex justify-content-center align-items-center"><i
+                            class="bi bi-person inline-block"></i></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for(current_user.type + '.dashboard') }}">Dashboard</a>
+                </li>
+                {% if current_user.type == "patient" %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/patient/history">History</a>
+                </li>
+                {% elif current_user.type == "doctor" %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/doctor/history">History</a>
+                </li>
+                {% endif %}
+                <li class="nav-item ms-2">
+                    <a class="btn btn-danger btn-sm" href="{{ url_for('auth.logout') }}">Log Out</a>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == url_for('auth.register') %}active{% endif %}"
+                        href="{{ url_for('auth.register') }}">Register</a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login') }}">Log In</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,27 @@
+{% macro render_pagination(pagination, endpoint, page_param='page') %}
+{% if pagination.pages > 1 %}
+<nav aria-label="Pagination" class="mt-4">
+    <ul class="pagination justify-content-center mb-0">
+        <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+            <a class="page-link"
+                href="{{ url_for(endpoint, **dict(kwargs, **{page_param: pagination.prev_num})) if pagination.has_prev else '#' }}"
+                tabindex="-1" aria-disabled="{{ 'true' if not pagination.has_prev else 'false' }}">Previous</a>
+        </li>
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}
+        {% if page_num %}
+        <li class="page-item {{ 'active' if page_num == pagination.page }}">
+            <a class="page-link" href="{{ url_for(endpoint, **dict(kwargs, **{page_param: page_num})) }}">{{ page_num
+                }}</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">...</span></li>
+        {% endif %}
+        {% endfor %}
+        <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+            <a class="page-link"
+                href="{{ url_for(endpoint, **dict(kwargs, **{page_param: pagination.next_num})) if pagination.has_next else '#' }}">Next</a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endmacro %}
