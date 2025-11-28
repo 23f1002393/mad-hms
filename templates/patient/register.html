@@ -14,15 +14,22 @@
     {% endif %}
 
     {% for field in form %}
-
-    {% if field.name == 'birthday' %}
+    {% if field.name == 'gender' %}
+    <div class="input-group mb-3">
+        <select class="form-select" name="{{field.name}}" id="gender" aria-label="Gender dropdown select" required>
+            <option selected>Select gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+        </select>
+    </div>
+    {% elif field.name == 'dob' %}
     <div class="input-group mb-3">
         <input name="{{ field.name }}" id="{{ field.id }}" type="date" class="form-control" required />
         <label for="{{ field.id }}" class="input-group-text">{{ field.label.text }}</label>
     </div>
     {% elif field.type != 'CSRFTokenField' %}
     <div class="form-floating mb-3">
-        <input name="{{ field.name }}" id="{{ field.id }}" type="{{  " password" if field.type=="PasswordField"
+        <input name="{{ field.name }}" id="{{ field.id }}" type="{{  "password" if field.type=="PasswordField"
             else "email" if field.type=="EmailField" else "text" }}" class="form-control" autocomplete="off" required />
         {{ field.label }}
     </div>

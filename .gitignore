@@ -1,2 +1,6 @@
 __pycache__/
 api/__pycache__/
+uv.lock
+.venv/
+instance/
+.ruff_cache/

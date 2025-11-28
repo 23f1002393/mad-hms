@@ -1,6 +1,6 @@
 from api.availability import AvailabilityResource
+from api.treatment import TreatmentResource
 from api.appointment import AppointmentResource
-from flasgger import Swagger
 import os
 import secrets
 
@@ -25,7 +25,6 @@ from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
 csrf = CSRFProtect(app)
-swagger = Swagger(app)
 
 app.config.update(
     {
@@ -60,6 +59,7 @@ api.add_resource(AppointmentResource, "/api/appointments",
                  "/api/appointments/<int:id>")
 api.add_resource(AvailabilityResource, "/api/availability",
                  "/api/availability/<int:id>")
+api.add_resource(TreatmentResource, "/api/treatment/<int:id>")
 
 
 @app.errorhandler(Unauthorized)

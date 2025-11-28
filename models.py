@@ -13,7 +13,7 @@ from werkzeug.security import generate_password_hash
 
 
 class Gender(enum.Enum):
-    MALE = ("male",)
+    MALE = "male"
     FEMALE = "female"
 
 
@@ -90,8 +90,7 @@ class DoctorAvailability(Model):
     end_time: Mapped[time]
 
     doctor_id: Mapped[int] = mapped_column(ForeignKey("doctor.id"))
-    doctor: Mapped["Doctor"] = relationship(
-        back_populates="availability")
+    doctor: Mapped["Doctor"] = relationship(back_populates="availability")
 
 
 class Doctor(User):
@@ -108,8 +107,9 @@ class Doctor(User):
     department_id: Mapped[int] = mapped_column(ForeignKey("department.id"))
     department: Mapped["Department"] = relationship(back_populates="doctors")
 
-    appointments: Mapped[List["Appointment"]
-                         ] = relationship(back_populates="doctor", cascade="all, delete-orphan")
+    appointments: Mapped[List["Appointment"]] = relationship(
+        back_populates="doctor", cascade="all, delete-orphan"
+    )
 
     def __init__(
         self,
@@ -140,8 +140,9 @@ class Patient(User):
 
     id: Mapped[int] = mapped_column(ForeignKey("user.id"), primary_key=True)
 
-    appointments: Mapped[List["Appointment"]
-                         ] = relationship(back_populates="patient", cascade="all, delete-orphan")
+    appointments: Mapped[List["Appointment"]] = relationship(
+        back_populates="patient", cascade="all, delete-orphan"
+    )
 
     def __init__(
         self,
@@ -166,8 +167,7 @@ class Appointment(Model):
     updated_at: Mapped[datetime]
     status: Mapped[AppointmentStatus] = mapped_column(Enum(AppointmentStatus))
 
-    availability_id: Mapped[int] = mapped_column(
-        ForeignKey("doctor_availability.id"))
+    availability_id: Mapped[int] = mapped_column(ForeignKey("doctor_availability.id"))
     date_time: Mapped[DoctorAvailability] = relationship()
 
     doctor_id: Mapped[int] = mapped_column(ForeignKey("doctor.id"))
@@ -223,7 +223,9 @@ class Department(Model):
     name: Mapped[str] = mapped_column(unique=True, nullable=False)
     description: Mapped[str]
 
-    doctors: Mapped[List["Doctor"]] = relationship(back_populates="department", cascade="all, delete-orphan")
+    doctors: Mapped[List["Doctor"]] = relationship(
+        back_populates="department", cascade="all, delete-orphan"
+    )
 
     def __init__(self, name: str, description: str, **kw: Any):
         super().__init__(**kw)
@@ -257,7 +259,7 @@ def _seed_users(db: SQLAlchemy):
         ),
         Doctor(
             1,
-            "Dr. Geller",
+            "Adam Geller",
             generate_password_hash("geller_password"),
             "geller@hms.com",
             date(2004, 8, 5),
@@ -304,19 +306,19 @@ def _seed_availabilities(db: SQLAlchemy):
             date=date(2025, 12, 1),
             start_time=time(9, 0),
             end_time=time(10, 0),
-            doctor_id=2
+            doctor_id=2,
         ),
         DoctorAvailability(
             date=date(2025, 12, 1),
             start_time=time(10, 0),
             end_time=time(11, 0),
-            doctor_id=2
+            doctor_id=2,
         ),
         DoctorAvailability(
             date=date(2025, 12, 2),
             start_time=time(14, 0),
             end_time=time(15, 0),
-            doctor_id=2
+            doctor_id=2,
         ),
     ]
     db.session.add_all(availabilities)
@@ -347,7 +349,15 @@ class PrescriptionItem(Model):
     treatment: Mapped["Treatment"] = relationship(back_populates="medicines")
     medicine: Mapped["Medicine"] = relationship()
 
-    def __init__(self, treatment_id: int, medicine_id: int, morning: bool, afternoon: bool, night: bool, **kw: Any):
+    def __init__(
+        self,
+        treatment_id: int,
+        medicine_id: int,
+        morning: bool,
+        afternoon: bool,
+        night: bool,
+        **kw: Any,
+    ):
         super().__init__(**kw)
         self.treatment_id = treatment_id
         self.medicine_id = medicine_id

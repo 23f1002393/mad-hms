@@ -1,11 +1,11 @@
 from sqlalchemy import select
 from database import db
-from models import User, Patient
+from models import User, Patient, Gender
 
 from flask_wtf.form import FlaskForm
 from wtforms import StringField, PasswordField, DateField
-from wtforms.validators import DataRequired, Email, Length
-from flask import Blueprint, render_template, redirect, flash, abort, url_for, request
+from wtforms.validators import DataRequired, Email, Length, AnyOf
+from flask import Blueprint, render_template, redirect, flash, url_for, request
 from flask_login import LoginManager, login_user, logout_user, login_required
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -18,17 +18,17 @@ login_manager.login_view = "auth.login"
 
 class LoginForm(FlaskForm):
     email = StringField("Email", validators=[DataRequired(), Email()])
-    password = PasswordField("Password", validators=[
-                             DataRequired(), Length(min=8)])
+    password = PasswordField("Password", validators=[DataRequired(), Length(min=8)])
 
 
 class RegistrationForm(FlaskForm):
-    username = StringField("Username", validators=[
-                           DataRequired(), Length(min=3)])
+    username = StringField("Username", validators=[DataRequired(), Length(min=3)])
     email = StringField("Email", validators=[DataRequired(), Email()])
-    password = PasswordField("Password", validators=[
-                             DataRequired(), Length(min=8)])
+    password = PasswordField("Password", validators=[DataRequired(), Length(min=8)])
     dob = DateField("Date of Birth", validators=[DataRequired()])
+    gender = StringField(
+        "Gender", validators=[DataRequired(), AnyOf(["male", "female"])]
+    )
 
 
 @login_manager.user_loader
@@ -53,14 +53,17 @@ def login():
             return redirect(url_for("auth.login"), code=422)
 
         if user.is_blacklisted:
-            flash("Your account has been blacklisted. Please contact administrator.", category="error")
+            flash(
+                "Your account has been blacklisted. Please contact administrator.",
+                category="error",
+            )
             return redirect(url_for("auth.login"))
 
         login_user(user)
         flash("Logged in successfully.", category="success")
 
-        next_page = request.args.get('next')
-        if not next_page or not next_page.startswith('/'):
+        next_page = request.args.get("next")
+        if not next_page or not next_page.startswith("/"):
             next_page = f"/{user.type}/dashboard"
 
         return redirect(next_page)
@@ -76,7 +79,8 @@ def register():
             form.password.data is None
             or form.email.data is None
             or form.username.data is None
-            or form.birthday.data is None
+            or form.dob.data is None
+            or form.gender.data is None
         ):
             flash("Please fill out all required fields.", category="error")
             return redirect(url_for("auth.register"), code=422)
@@ -94,7 +98,8 @@ def register():
             username=form.username.data,
             password=generate_password_hash(form.password.data),
             email=form.email.data,
-            birthday=form.dob.data,
+            dob=form.dob.data,
+            gender=Gender.MALE if form.gender.data == "male" else Gender.FEMALE,
         )
 
         db.session.add(new_user)

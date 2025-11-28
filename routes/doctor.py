@@ -326,7 +326,7 @@ def doctor_history():
     return render_template("doctor/history.html", appointments=appointments, medicines=medicines)
 
 
-@router.route("/appointment/<int:id>/treatment", methods=["GET", "POST"])
+@router.route("/appointment/<int:id>/treatment", methods=["GET"])
 @login_required
 def update_treatment(id: int):
     if current_user.type != 'doctor':
@@ -342,67 +342,8 @@ def update_treatment(id: int):
     if appointment.doctor_id != current_user.id:
         abort(403)
 
-    if request.method == "GET":
-        medicines = db.session.execute(select(Medicine)).scalars().all()
-        return render_template("doctor/treatment.html", appointment=appointment, medicines=medicines)
-
-    diagnosis = request.form.get('diagnosis')
-    prescription = request.form.get('prescription')
-    notes = request.form.get('notes')
-    action = request.form.get('action', 'save')
-
-    if appointment.treatment:
-        appointment.treatment.diagnosis = diagnosis
-        appointment.treatment.prescription = prescription
-        appointment.treatment.notes = notes
-        appointment.treatment.updated_at = datetime.now()
-
-        # Clear existing medicines to replace with new selection (simple approach)
-        # In a real app, you might want to diff them, but for this form which submits the whole state, replacing is fine.
-        # However, since we are using a dynamic list in UI, we need to parse the form data carefully.
-        # Let's assume the form sends lists of values.
-
-        # Actually, to support multiple medicines, we need to handle list inputs.
-        # But for now, let's assume the user adds medicines one by one or we parse a specific structure.
-        # Given the request "from a select ... and add checkbox inputs", let's try to handle a list of medicines.
-
-        # We'll clear existing and re-add.
-        for item in appointment.treatment.medicines:
-            db.session.delete(item)
-
-    else:
-        new_treatment = Treatment(
-            diagnosis=diagnosis,
-            prescription=prescription,
-            notes=notes,
-            appointment_id=appointment.id
-        )
-        db.session.add(new_treatment)
-        appointment.treatment = new_treatment
-
-    medicine_ids = request.form.getlist('medicine_ids[]')
-
-    for med_id in medicine_ids:
-        morning = request.form.get(f'morning_{med_id}') == 'on'
-        afternoon = request.form.get(f'afternoon_{med_id}') == 'on'
-        night = request.form.get(f'night_{med_id}') == 'on'
-
-        presc_item = PrescriptionItem(
-            treatment_id=appointment.treatment.id,
-            medicine_id=int(med_id),
-            morning=morning,
-            afternoon=afternoon,
-            night=night
-        )
-        db.session.add(presc_item)
-
-    if (action == 'complete' or request.form.get('completed')) and appointment.status != AppointmentStatus.CANCELLED:
-        appointment.status = AppointmentStatus.COMPLETED
-
-    db.session.commit()
-    flash("Treatment details updated successfully.", "success")
-
-    return redirect(request.referrer or url_for('doctor.doctor_history'))
+    medicines = db.session.execute(select(Medicine)).scalars().all()
+    return render_template("doctor/treatment.html", appointment=appointment, medicines=medicines)
 
 
 @router.route("/patient/<int:patient_id>/history")
