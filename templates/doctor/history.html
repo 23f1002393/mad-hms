@@ -56,7 +56,8 @@
                         <td>{{ appointment.treatment.prescription if appointment.treatment else '-' }}</td>
                         <td>{{ appointment.treatment.notes if appointment.treatment else '-' }}</td>
                         <td>
-                            <a href="{{ url_for('doctor.update_treatment', id=appointment.id) }}" class="btn btn-sm btn-primary">
+                            <a href="{{ url_for('doctor.update_treatment', id=appointment.id) }}"
+                                class="btn btn-sm btn-primary">
                                 <i class="bi bi-eye"></i> View Treatment
                             </a>
                         </td>
@@ -66,8 +67,6 @@
             </table>
         </div>
 
-        <!-- Pagination -->
-        <!-- Pagination -->
         {% if patient %}
         {{ render_pagination(appointments, 'doctor.patient_history', patient_id=patient.id) }}
         {% else %}

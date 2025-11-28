@@ -51,6 +51,11 @@ def login():
         if not check_password_hash(user.password, form.password.data):
             flash("Invalid credentials.", category="error")
             return redirect(url_for("auth.login"), code=422)
+
+        if user.is_blacklisted:
+            flash("Your account has been blacklisted. Please contact administrator.", category="error")
+            return redirect(url_for("auth.login"))
+
         login_user(user)
         flash("Logged in successfully.", category="success")
 

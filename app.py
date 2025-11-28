@@ -1,3 +1,6 @@
+from api.availability import AvailabilityResource
+from api.appointment import AppointmentResource
+from flasgger import Swagger
 import os
 import secrets
 
@@ -22,7 +25,6 @@ from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
 csrf = CSRFProtect(app)
-from flasgger import Swagger
 swagger = Swagger(app)
 
 app.config.update(
@@ -48,17 +50,16 @@ app.register_blueprint(doctor_bp)
 app.register_blueprint(patient_bp)
 app.register_blueprint(department_bp)
 
-from api.appointment import AppointmentResource
-from api.availability import AvailabilityResource
-from api.treatment import TreatmentResource
 
 api = Api(app)
 api.add_resource(DoctorResource, "/api/doctors", "/api/doctors/<int:id>")
 api.add_resource(PatientResource, "/api/patients", "/api/patients/<int:id>")
-api.add_resource(DepartmentResource, "/api/departments", "/api/departments/<int:id>")
-api.add_resource(AppointmentResource, "/api/appointments", "/api/appointments/<int:id>")
-api.add_resource(AvailabilityResource, "/api/availability", "/api/availability/<int:id>")
-api.add_resource(TreatmentResource, "/api/treatment/<int:appointment_id>")
+api.add_resource(DepartmentResource, "/api/departments",
+                 "/api/departments/<int:id>")
+api.add_resource(AppointmentResource, "/api/appointments",
+                 "/api/appointments/<int:id>")
+api.add_resource(AvailabilityResource, "/api/availability",
+                 "/api/availability/<int:id>")
 
 
 @app.errorhandler(Unauthorized)

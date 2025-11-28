@@ -55,18 +55,37 @@ def cancel_appointment(id: int):
 @router.route("history")
 @login_required
 def patient_history():
-    page = max(1, int(request.args.get("page") or 1))
+    completed_page = max(1, int(request.args.get("cpage") or 1))
+    cancelled_page = max(1, int(request.args.get("xpage") or 1))
     limit = int(request.args.get("limit") or 10)
 
-    visits = db.paginate(
+    completed_visits = db.paginate(
         select(Appointment).where(
-            Appointment.patient_id == current_user.id
-            and Appointment.status != AppointmentStatus.UPCOMING,
+            and_(
+                Appointment.patient_id == current_user.id,
+                Appointment.status == AppointmentStatus.COMPLETED
+            )
         ),
-        page=page,
+        page=completed_page,
         per_page=limit,
     )
-    return render_template("patient/history.html", visits=visits)
+
+    cancelled_visits = db.paginate(
+        select(Appointment).where(
+            and_(
+                Appointment.patient_id == current_user.id,
+                Appointment.status == AppointmentStatus.CANCELLED
+            )
+        ),
+        page=cancelled_page,
+        per_page=limit,
+    )
+
+    return render_template(
+        "patient/history.html",
+        completed_visits=completed_visits,
+        cancelled_visits=cancelled_visits
+    )
 
 
 @router.route("<int:id>/profile")

@@ -90,7 +90,8 @@ class DoctorAvailability(Model):
     end_time: Mapped[time]
 
     doctor_id: Mapped[int] = mapped_column(ForeignKey("doctor.id"))
-    doctor: Mapped["Doctor"] = relationship(back_populates="availability")
+    doctor: Mapped["Doctor"] = relationship(
+        back_populates="availability")
 
 
 class Doctor(User):
@@ -99,7 +100,7 @@ class Doctor(User):
 
     id: Mapped[int] = mapped_column(ForeignKey("user.id"), primary_key=True)
     availability: Mapped[List["DoctorAvailability"]] = relationship(
-        back_populates="doctor"
+        back_populates="doctor", cascade="all, delete-orphan"
     )
     experience: Mapped[int] = mapped_column()
     description: Mapped[str] = mapped_column()
@@ -108,7 +109,7 @@ class Doctor(User):
     department: Mapped["Department"] = relationship(back_populates="doctors")
 
     appointments: Mapped[List["Appointment"]
-                         ] = relationship(back_populates="doctor")
+                         ] = relationship(back_populates="doctor", cascade="all, delete-orphan")
 
     def __init__(
         self,
@@ -140,7 +141,7 @@ class Patient(User):
     id: Mapped[int] = mapped_column(ForeignKey("user.id"), primary_key=True)
 
     appointments: Mapped[List["Appointment"]
-                         ] = relationship(back_populates="patient")
+                         ] = relationship(back_populates="patient", cascade="all, delete-orphan")
 
     def __init__(
         self,
@@ -176,7 +177,7 @@ class Appointment(Model):
     patient: Mapped["Patient"] = relationship(back_populates="appointments")
 
     treatment: Mapped["Treatment"] = relationship(
-        back_populates="appointment", uselist=False
+        back_populates="appointment", uselist=False, cascade="all, delete-orphan"
     )
 
     def __init__(self, **kw: Any):
@@ -202,7 +203,7 @@ class Treatment(Model):
     appointment: Mapped["Appointment"] = relationship(
         back_populates="treatment", foreign_keys=[appointment_id]
     )
-    
+
     medicines: Mapped[List["PrescriptionItem"]] = relationship(
         back_populates="treatment", cascade="all, delete-orphan"
     )
@@ -222,7 +223,7 @@ class Department(Model):
     name: Mapped[str] = mapped_column(unique=True, nullable=False)
     description: Mapped[str]
 
-    doctors: Mapped[List["Doctor"]] = relationship(back_populates="department")
+    doctors: Mapped[List["Doctor"]] = relationship(back_populates="department", cascade="all, delete-orphan")
 
     def __init__(self, name: str, description: str, **kw: Any):
         super().__init__(**kw)
@@ -326,7 +327,7 @@ class Medicine(Model):
     __tablename__ = "medicine"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(unique=True, nullable=False)
-    
+
     def __init__(self, name: str, **kw: Any):
         super().__init__(**kw)
         self.name = name
@@ -335,14 +336,14 @@ class Medicine(Model):
 class PrescriptionItem(Model):
     __tablename__ = "prescription_item"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    
+
     treatment_id: Mapped[int] = mapped_column(ForeignKey("treatment.id"))
     medicine_id: Mapped[int] = mapped_column(ForeignKey("medicine.id"))
-    
+
     morning: Mapped[bool] = mapped_column(default=False)
     afternoon: Mapped[bool] = mapped_column(default=False)
     night: Mapped[bool] = mapped_column(default=False)
-    
+
     treatment: Mapped["Treatment"] = relationship(back_populates="medicines")
     medicine: Mapped["Medicine"] = relationship()
 
@@ -358,7 +359,7 @@ class PrescriptionItem(Model):
 def _seed_medicines(db: SQLAlchemy):
     if db.session.query(func.count(Medicine.id)).scalar() > 0:
         return
-    
+
     medicines = [
         Medicine("Paracetamol"),
         Medicine("Ibuprofen"),

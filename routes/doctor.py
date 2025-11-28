@@ -199,28 +199,32 @@ def view_doctor_profile(id: int):
 def edit_profile():
     if current_user.type != 'doctor':
         abort(403)
-        
+
     doctor = db.session.get(Doctor, current_user.id)
     if not doctor:
         abort(404)
-        
+
     username = request.form.get("username")
     email = request.form.get("email")
     experience = request.form.get("experience")
     description = request.form.get("description")
-    
+
     try:
-        if username: doctor.username = username
-        if email: doctor.email = email
-        if experience: doctor.experience = int(experience)
-        if description is not None: doctor.description = description
-        
+        if username:
+            doctor.username = username
+        if email:
+            doctor.email = email
+        if experience:
+            doctor.experience = int(experience)
+        if description is not None:
+            doctor.description = description
+
         db.session.commit()
         flash("Profile updated successfully", "success")
     except Exception as e:
         db.session.rollback()
         flash(f"Error updating profile: {str(e)}", "error")
-        
+
     return redirect(url_for('doctor.view_doctor_profile', id=doctor.id))
 
 
@@ -352,20 +356,20 @@ def update_treatment(id: int):
         appointment.treatment.prescription = prescription
         appointment.treatment.notes = notes
         appointment.treatment.updated_at = datetime.now()
-        
+
         # Clear existing medicines to replace with new selection (simple approach)
         # In a real app, you might want to diff them, but for this form which submits the whole state, replacing is fine.
         # However, since we are using a dynamic list in UI, we need to parse the form data carefully.
         # Let's assume the form sends lists of values.
-        
+
         # Actually, to support multiple medicines, we need to handle list inputs.
         # But for now, let's assume the user adds medicines one by one or we parse a specific structure.
         # Given the request "from a select ... and add checkbox inputs", let's try to handle a list of medicines.
-        
+
         # We'll clear existing and re-add.
         for item in appointment.treatment.medicines:
             db.session.delete(item)
-            
+
     else:
         new_treatment = Treatment(
             diagnosis=diagnosis,
@@ -375,21 +379,14 @@ def update_treatment(id: int):
         )
         db.session.add(new_treatment)
         appointment.treatment = new_treatment
-        
-    # Process Medicines
-    # We expect form data like:
-    # medicine_ids = ['1', '3']
-    # dosage_morning_1 = 'on'
-    # dosage_afternoon_1 = 'on'
-    # ...
-    
+
     medicine_ids = request.form.getlist('medicine_ids[]')
-    
+
     for med_id in medicine_ids:
         morning = request.form.get(f'morning_{med_id}') == 'on'
         afternoon = request.form.get(f'afternoon_{med_id}') == 'on'
         night = request.form.get(f'night_{med_id}') == 'on'
-        
+
         presc_item = PrescriptionItem(
             treatment_id=appointment.treatment.id,
             medicine_id=int(med_id),

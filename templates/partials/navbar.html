@@ -14,8 +14,8 @@
                 <li class="nav-item">
                     <a href={{ url_for('doctor.view_doctor_profile', id=current_user.id) if current_user.type=="doctor"
                         else url_for('patient.view_profile', id=current_user.id) }}
-                        class="nav-link me-3 rounded-circle bg-secondary w-75 h-75 d-flex justify-content-center align-items-center"><i
-                            class="bi bi-person inline-block"></i></a>
+                        class="nav-link me-3 rounded-circle bg-secondary d-flex justify-content-center align-items-center"
+                        style="height: 100%; width: 2.5em">{{current_user.username[0].upper()}}</a>
                 </li>
                 {% endif %}
                 <li class="nav-item">

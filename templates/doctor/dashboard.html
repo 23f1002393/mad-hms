@@ -47,14 +47,12 @@
                                     <td>{{ appointment.patient.username if appointment.patient else 'Unknown' }}</td>
                                     <td>
                                         <div class="d-flex gap-2">
-                                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
-                                                data-bs-target="#updateTreatmentModal{{ appointment.id }}">
+                                            <a href="{{ url_for('doctor.update_treatment', id=appointment.id) }}"
+                                                class="btn btn-sm btn-info text-white">
                                                 <i class="bi bi-pencil-square"></i> Update
-                                            </button>
-                                            <a href="{{ url_for('doctor.update_treatment', id=appointment.id) }}" class="btn btn-sm btn-info text-white">
-                                                <i class="bi bi-capsule"></i> Add Medicine
                                             </a>
-                                            <button onclick="cancelAppointment({{ appointment.id }})" class="btn btn-sm btn-outline-danger">
+                                            <button onclick="cancelAppointment({{ appointment.id }})"
+                                                class="btn btn-sm btn-outline-danger">
                                                 <i class="bi bi-x-circle"></i> Cancel
                                             </button>
                                         </div>
@@ -86,7 +84,8 @@
                                                         <label class="form-label">Prescription</label>
                                                         <textarea name="prescription"
                                                             class="form-control bg-dark text-light border-secondary"
-                                                            rows="3" required>{{ appointment.treatment.prescription if appointment.treatment else '' }}</textarea>
+                                                            rows="3"
+                                                            required>{{ appointment.treatment.prescription if appointment.treatment else '' }}</textarea>
                                                     </div>
                                                     <div class="mb-3">
                                                         <label class="form-label">Notes</label>
@@ -94,17 +93,20 @@
                                                             class="form-control bg-dark text-light border-secondary"
                                                             rows="3">{{ appointment.treatment.notes if appointment.treatment else '' }}</textarea>
                                                     </div>
-                                                    
+
                                                     <div class="form-check mb-3">
-                                                        <input class="form-check-input" type="checkbox" name="completed" value="true" id="completedCheck{{ appointment.id }}">
-                                                        <label class="form-check-label" for="completedCheck{{ appointment.id }}">
+                                                        <input class="form-check-input" type="checkbox" name="completed"
+                                                            value="true" id="completedCheck{{ appointment.id }}">
+                                                        <label class="form-check-label"
+                                                            for="completedCheck{{ appointment.id }}">
                                                             Mark as Completed
                                                         </label>
                                                     </div>
 
                                                     <div class="alert alert-info small">
                                                         <i class="bi bi-info-circle"></i>
-                                                        To add medicines, please use the "Add Medicine" button on the dashboard.
+                                                        To add medicines, please use the "Add Medicine" button on the
+                                                        dashboard.
                                                     </div>
                                                 </div>
                                                 <div class="modal-footer border-secondary">
@@ -116,128 +118,129 @@
                                         </div>
                                     </div>
                                 </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                {% endfor %}
-                            </tbody>
-                        </table>
                     </div>
-
-                    <!-- Appointments Pagination -->
-                    {{ render_pagination(upcoming_appointments, 'doctor.dashboard', page_param='appt_page',
-                    avail_page=availabilities.page, pat_page=assigned_patients.page) }}
-
-                    {% else %}
-                    <div class="text-center py-3 text-body-secondary">
-                        <p class="mb-0">No upcoming appointments found.</p>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
+            {% endfor %}
+            </tbody>
+            </table>
         </div>
 
-        <!-- Upcoming Availability Section -->
-        <div class="col-md-12 mb-4">
-            <div class="card border-secondary">
-                <div class="card-header bg-body-tertiary border-secondary">
-                    <h5 class="mb-0">Upcoming Availability</h5>
-                </div>
-                <div class="card-body">
-                    {% if availabilities.items %}
-                    <div class="table-responsive">
-                        <table class="table table-hover table-dark align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Start Time</th>
-                                    <th>End Time</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for availability in availabilities.items %}
-                                <tr>
-                                    <td>{{ availability.date }}</td>
-                                    <td>{{ availability.start_time }}</td>
-                                    <td>{{ availability.end_time }}</td>
-                                    <td>
-                                        <button onclick="deleteAvailability({{ availability.id }})" class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-trash"></i> Delete
-                                        </button>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+        <!-- Appointments Pagination -->
+        {{ render_pagination(upcoming_appointments, 'doctor.dashboard', page_param='appt_page',
+        avail_page=availabilities.page, pat_page=assigned_patients.page) }}
 
-                    <!-- Availability Pagination -->
-                    {{ render_pagination(availabilities, 'doctor.dashboard', page_param='avail_page',
-                    pat_page=assigned_patients.page) }}
-
-                    {% else %}
-                    <div class="text-center py-3 text-body-secondary">
-                        <p class="mb-0">No upcoming availability slots found.</p>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
+        {% else %}
+        <div class="text-center py-3 text-body-secondary">
+            <p class="mb-0">No upcoming appointments found.</p>
         </div>
+        {% endif %}
+    </div>
+</div>
+</div>
 
-        <!-- Assigned Patients Section -->
-        <div class="col-md-12">
-            <div class="card border-secondary">
-                <div class="card-header bg-body-tertiary border-secondary">
-                    <h5 class="mb-0">Assigned Patients</h5>
-                </div>
-                <div class="card-body">
-                    {% if assigned_patients.items %}
-                    <div class="table-responsive">
-                        <table class="table table-hover table-dark align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Gender</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for patient in assigned_patients.items %}
-                                <tr>
-                                    <td>{{ patient.username }}</td>
-                                    <td>{{ patient.email }}</td>
-                                    <td>{{ patient.gender.name|capitalize }}</td>
-                                    <td>
-                                        <a href="{{ url_for('patient.view_profile', id=patient.id) }}"
-                                            class="btn btn-sm btn-outline-info">
-                                            <i class="bi bi-person-lines-fill"></i> View Profile
-                                        </a>
-                                        <a href="{{ url_for('doctor.patient_history', patient_id=patient.id) }}"
-                                            class="btn btn-sm btn-outline-secondary">
-                                            <i class="bi bi-clock-history"></i> View History
-                                        </a>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Patients Pagination -->
-                    {{ render_pagination(assigned_patients, 'doctor.dashboard', page_param='pat_page',
-                    avail_page=availabilities.page) }}
-
-                    {% else %}
-                    <div class="text-center py-3 text-body-secondary">
-                        <p class="mb-0">No assigned patients found.</p>
-                    </div>
-                    {% endif %}
-                </div>
+<!-- Upcoming Availability Section -->
+<div class="col-md-12 mb-4">
+    <div class="card border-secondary">
+        <div class="card-header bg-body-tertiary border-secondary">
+            <h5 class="mb-0">Upcoming Availability</h5>
+        </div>
+        <div class="card-body">
+            {% if availabilities.items %}
+            <div class="table-responsive">
+                <table class="table table-hover table-dark align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for availability in availabilities.items %}
+                        <tr>
+                            <td>{{ availability.date }}</td>
+                            <td>{{ availability.start_time }}</td>
+                            <td>{{ availability.end_time }}</td>
+                            <td>
+                                <button onclick="deleteAvailability({{ availability.id }})"
+                                    class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
+
+            <!-- Availability Pagination -->
+            {{ render_pagination(availabilities, 'doctor.dashboard', page_param='avail_page',
+            pat_page=assigned_patients.page) }}
+
+            {% else %}
+            <div class="text-center py-3 text-body-secondary">
+                <p class="mb-0">No upcoming availability slots found.</p>
+            </div>
+            {% endif %}
         </div>
     </div>
+</div>
+
+<!-- Assigned Patients Section -->
+<div class="col-md-12">
+    <div class="card border-secondary">
+        <div class="card-header bg-body-tertiary border-secondary">
+            <h5 class="mb-0">Assigned Patients</h5>
+        </div>
+        <div class="card-body">
+            {% if assigned_patients.items %}
+            <div class="table-responsive">
+                <table class="table table-hover table-dark align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Gender</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in assigned_patients.items %}
+                        <tr>
+                            <td>{{ patient.username }}</td>
+                            <td>{{ patient.email }}</td>
+                            <td>{{ patient.gender.name|capitalize }}</td>
+                            <td>
+                                <a href="{{ url_for('patient.view_profile', id=patient.id) }}"
+                                    class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-person-lines-fill"></i> View Profile
+                                </a>
+                                <a href="{{ url_for('doctor.patient_history', patient_id=patient.id) }}"
+                                    class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-clock-history"></i> View History
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Patients Pagination -->
+            {{ render_pagination(assigned_patients, 'doctor.dashboard', page_param='pat_page',
+            avail_page=availabilities.page) }}
+
+            {% else %}
+            <div class="text-center py-3 text-body-secondary">
+                <p class="mb-0">No assigned patients found.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</div>
 </div>
 
 <!-- Add Availability Modal -->
@@ -285,7 +288,7 @@
         const form = event.target;
         const formData = new FormData(form);
         const data = Object.fromEntries(formData.entries());
-        
+
         try {
             const response = await fetch('/api/availability', {
                 method: 'POST',
@@ -295,7 +298,7 @@
                 },
                 body: JSON.stringify(data)
             });
-            
+
             if (response.ok) {
                 location.reload();
             } else {
@@ -310,7 +313,7 @@
 
     async function deleteAvailability(id) {
         if (!confirm('Are you sure you want to delete this slot?')) return;
-        
+
         try {
             const response = await fetch(`/api/availability/${id}`, {
                 method: 'DELETE',
@@ -318,7 +321,7 @@
                     'X-CSRFToken': "{{ csrf_token() }}"
                 }
             });
-            
+
             if (response.ok) {
                 location.reload();
             } else {
@@ -333,7 +336,7 @@
 
     async function cancelAppointment(id) {
         if (!confirm('Are you sure you want to cancel this appointment?')) return;
-        
+
         try {
             const response = await fetch(`/api/appointments/${id}`, {
                 method: 'PATCH',
@@ -343,7 +346,7 @@
                 },
                 body: JSON.stringify({ action: 'cancel' })
             });
-            
+
             if (response.ok) {
                 location.reload();
             } else {
@@ -355,40 +358,5 @@
             alert('An error occurred');
         }
     }
-
-    async function updateTreatment(event, id) {
-        event.preventDefault();
-        const form = event.target;
-        const formData = new FormData(form);
-        const data = Object.fromEntries(formData.entries());
-        
-        // Handle completed checkbox
-        if (form.querySelector('input[name="completed"]').checked) {
-            data.completed = true;
-        }
-        
-        try {
-            const response = await fetch(`/api/treatment/${id}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': "{{ csrf_token() }}"
-                },
-                body: JSON.stringify(data)
-            });
-            
-            if (response.ok) {
-                location.reload();
-            } else {
-                const result = await response.json();
-                alert(result.description || 'Failed to update treatment');
-            }
-        } catch (error) {
-            console.error('Error:', error);
-            alert('An error occurred');
-        }
-    }
 </script>
 {% endblock %}
-
-
