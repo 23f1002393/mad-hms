@@ -11,6 +11,42 @@ from flask_login import login_required
 class DepartmentResource(Resource):
     @login_required
     def get(self, id: int | None = None):
+        """
+        Get department details or list all departments
+        ---
+        tags:
+          - Departments
+        parameters:
+          - name: id
+            in: path
+            type: integer
+            required: false
+            description: The ID of the department to retrieve
+          - name: offset
+            in: query
+            type: integer
+            default: 1
+            description: Pagination offset
+          - name: limit
+            in: query
+            type: integer
+            default: 10
+            description: Pagination limit
+        responses:
+          200:
+            description: Department details or list of departments
+            schema:
+              type: object
+              properties:
+                id:
+                  type: integer
+                name:
+                  type: string
+                description:
+                  type: string
+          404:
+            description: Department not found
+        """
         offset = request.args.get("offset", 1, type=int)
         limit = request.args.get("limit", 10, type=int)
 
@@ -50,6 +86,28 @@ class DepartmentResource(Resource):
 
     @login_required
     def post(self):
+        """
+        Create a new department
+        ---
+        tags:
+          - Departments
+        parameters:
+          - in: formData
+            name: name
+            type: string
+            required: true
+            description: Department name
+          - in: formData
+            name: description
+            type: string
+            required: true
+            description: Department description
+        responses:
+          201:
+            description: Department created
+          400:
+            description: Missing required fields
+        """
         name = request.form.get("name")
         description = request.form.get("description")
 

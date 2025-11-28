@@ -40,7 +40,7 @@
                     {% endif %}
                 </td>
                 <td>
-                    <a href="{{ url_for('admin.patient_history', id=appointment.patient.id) }}" class="btn btn-sm btn-info">View History</a>
+                    <a href="{{ url_for('admin.patient_history', id=appointment.patient.id) }}" class="btn btn-sm btn-info"><i class="bi bi-clock-history"></i> View History</a>
                 </td>
             </tr>
             {% endfor %}

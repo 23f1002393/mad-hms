@@ -32,7 +32,7 @@
                 </div>
             </div>
 
-            <form action="{{ url_for('doctor.update_treatment', id=appointment.id) }}" method="POST">
+            <form onsubmit="updateTreatment(event, {{ appointment.id }})">
                 <div class="mb-3">
                     <label for="diagnosis" class="form-label">Diagnosis</label>
                     <textarea class="form-control bg-dark text-light border-secondary" id="diagnosis" name="diagnosis"
@@ -111,14 +111,16 @@
                 </div>
 
                 <div class="d-flex justify-content-between mt-4">
-                    <button type="submit" name="action" value="save" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary">
                         <i class="bi bi-save"></i> Save Changes
                     </button>
                     {% if appointment.status.value != 'Completed' and appointment.status.value != 'Cancelled' %}
-                    <button type="submit" name="action" value="complete" class="btn btn-success"
-                        onclick="return confirm('Are you sure you want to mark this appointment as completed?')">
-                        <i class="bi bi-check-circle"></i> Complete Appointment
-                    </button>
+                    <div class="form-check d-inline-block ms-3">
+                        <input class="form-check-input" type="checkbox" name="completed" id="completedCheck">
+                        <label class="form-check-label" for="completedCheck">
+                            Mark as Completed
+                        </label>
+                    </div>
                     {% endif %}
                 </div>
             </form>
@@ -204,5 +206,54 @@
             });
         });
     });
+
+    async function updateTreatment(event, id) {
+        event.preventDefault();
+        const form = event.target;
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+        
+        // Handle medicines
+        const medicines = [];
+        const medicineIds = formData.getAll('medicine_ids[]');
+        
+        medicineIds.forEach(medId => {
+            medicines.push({
+                medicine_id: medId,
+                morning: formData.get(`morning_${medId}`) === 'on',
+                afternoon: formData.get(`afternoon_${medId}`) === 'on',
+                night: formData.get(`night_${medId}`) === 'on'
+            });
+        });
+        
+        data.medicines = medicines;
+        
+        // Handle completed checkbox
+        if (form.querySelector('input[name="completed"]') && form.querySelector('input[name="completed"]').checked) {
+            data.completed = true;
+        }
+        
+        try {
+            const response = await fetch(`/api/treatment/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': "{{ csrf_token() }}"
+                },
+                body: JSON.stringify(data)
+            });
+            
+            if (response.ok) {
+                // Redirect to dashboard or show success
+                window.location.href = "{{ url_for('doctor.dashboard') }}";
+            } else {
+                const result = await response.json();
+                alert(result.description || 'Failed to update treatment');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred');
+        }
+    }
 </script>
 {% endblock %}

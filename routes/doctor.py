@@ -194,6 +194,36 @@ def view_doctor_profile(id: int):
     )
 
 
+@router.route("/profile/edit", methods=["POST"])
+@login_required
+def edit_profile():
+    if current_user.type != 'doctor':
+        abort(403)
+        
+    doctor = db.session.get(Doctor, current_user.id)
+    if not doctor:
+        abort(404)
+        
+    username = request.form.get("username")
+    email = request.form.get("email")
+    experience = request.form.get("experience")
+    description = request.form.get("description")
+    
+    try:
+        if username: doctor.username = username
+        if email: doctor.email = email
+        if experience: doctor.experience = int(experience)
+        if description is not None: doctor.description = description
+        
+        db.session.commit()
+        flash("Profile updated successfully", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error updating profile: {str(e)}", "error")
+        
+    return redirect(url_for('doctor.view_doctor_profile', id=doctor.id))
+
+
 @router.route("/book/<int:availability_id>", methods=["POST"])
 @login_required
 def book_appointment(availability_id: int):

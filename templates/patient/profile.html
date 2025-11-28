@@ -3,12 +3,85 @@
 {% block title %}Patient Profile{% endblock %}
 
 {% block header %}
-<div class="d-flex align-items-center mb-3">
-    <button onclick="history.back()" class="btn btn-outline-secondary me-3">
-        <i class="bi bi-arrow-left"></i> Back
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="d-flex align-items-center">
+        <button onclick="history.back()" class="btn btn-outline-secondary me-3">
+            <i class="bi bi-arrow-left"></i> Back
+        </button>
+        <h3 class="mb-0">Patient Profile</h3>
+    </div>
+    {% if current_user.id == patient.id %}
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+        <i class="bi bi-pencil-square"></i> Edit Profile
     </button>
-    <h3 class="mb-0">Patient Profile</h3>
+    {% endif %}
 </div>
+
+<!-- Edit Profile Modal -->
+{% if current_user.id == patient.id %}
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form onsubmit="editProfile(event)">
+                <input type="hidden" name="id" value="{{ patient.id }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Name</label>
+                        <input type="text" class="form-control" name="username" value="{{ patient.username }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" value="{{ patient.email }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="dob" class="form-label">Date of Birth</label>
+                        <input type="date" class="form-control" name="dob" value="{{ patient.dob }}" required>
+                    </div>
+                    <!-- Gender update might be restricted or require enum handling, omitting for simplicity unless requested -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    async function editProfile(event) {
+        event.preventDefault();
+        const form = event.target;
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+        
+        try {
+            const response = await fetch(`/api/patients/${data.id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': "{{ csrf_token() }}"
+                },
+                body: JSON.stringify(data)
+            });
+            
+            if (response.ok) {
+                location.reload();
+            } else {
+                const result = await response.json();
+                alert(result.description || 'Failed to update profile');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred');
+        }
+    }
+</script>
 {% endblock %}
 
 {% block content %}

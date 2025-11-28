@@ -8,11 +8,16 @@
         <div class="collapse navbar-collapse" id="navbarContent">
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
                 {% if current_user.is_authenticated %}
+                {% if current_user.type == "admin" %}
+                <li class="nav-item"><span>Welcome back, Admin!</span></li>
+                {% else %}
                 <li class="nav-item">
-                    <a href={{ url_for('doctor.view_doctor_profile', id=current_user.id) if current_user.type=="doctor" else url_for('patient.view_profile', id=current_user.id) }}
+                    <a href={{ url_for('doctor.view_doctor_profile', id=current_user.id) if current_user.type=="doctor"
+                        else url_for('patient.view_profile', id=current_user.id) }}
                         class="nav-link me-3 rounded-circle bg-secondary w-75 h-75 d-flex justify-content-center align-items-center"><i
                             class="bi bi-person inline-block"></i></a>
                 </li>
+                {% endif %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for(current_user.type + '.dashboard') }}">Dashboard</a>
                 </li>

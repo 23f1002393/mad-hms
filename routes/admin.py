@@ -22,9 +22,15 @@ def dashboard():
 @router.route("/doctors")
 def doctors():
     page = request.args.get("page", 1, type=int)
+    search = request.args.get("search", "")
+    
     query = select(Doctor).order_by(Doctor.id)
+    
+    if search:
+        query = query.where(Doctor.username.ilike(f"%{search}%"))
+        
     pagination = db.paginate(query, page=page, per_page=10)
-    return render_template("admin/doctors.html", pagination=pagination)
+    return render_template("admin/doctors.html", pagination=pagination, search=search)
 
 @router.route("/doctors/new", methods=["GET", "POST"])
 def new_doctor():
@@ -127,9 +133,15 @@ def blacklist_doctor(id):
 @router.route("/patients")
 def patients():
     page = request.args.get("page", 1, type=int)
+    search = request.args.get("search", "")
+    
     query = select(Patient).order_by(Patient.id)
+    
+    if search:
+        query = query.where(Patient.username.ilike(f"%{search}%"))
+        
     pagination = db.paginate(query, page=page, per_page=10)
-    return render_template("admin/patients.html", pagination=pagination)
+    return render_template("admin/patients.html", pagination=pagination, search=search)
 
 
 @router.route("/patients/<int:id>/edit", methods=["POST"])

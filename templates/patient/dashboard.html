@@ -86,11 +86,7 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <form action="{{ url_for('patient.cancel_appointment', id=appt.id) }}" method="POST"
-                                        class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger"
-                                            onclick="return confirm('Are you sure you want to cancel this appointment?')">Cancel</button>
-                                    </form>
+                                    <button onclick="cancelAppointment({{ appt.id }})" class="btn btn-sm btn-outline-danger">Cancel</button>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -108,4 +104,31 @@
         </div>
     </div>
 </div>
+
+<script>
+    async function cancelAppointment(id) {
+        if (!confirm('Are you sure you want to cancel this appointment?')) return;
+        
+        try {
+            const response = await fetch(`/api/appointments/${id}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': "{{ csrf_token() }}"
+                },
+                body: JSON.stringify({ action: 'cancel' })
+            });
+            
+            if (response.ok) {
+                location.reload();
+            } else {
+                const result = await response.json();
+                alert(result.description || 'Failed to cancel appointment');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred');
+        }
+    }
+</script>
 {% endblock %}

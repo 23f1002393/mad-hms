@@ -4,12 +4,58 @@
 {% block title %}Dr. {{ doctor.username }}{% endblock %}
 
 {% block header %}
-<div class="d-flex align-items-center mb-3">
-    <button onclick="history.back()" class="btn btn-outline-secondary me-3">
-        <i class="bi bi-arrow-left"></i> Back
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="d-flex align-items-center">
+        <button onclick="history.back()" class="btn btn-outline-secondary me-3">
+            <i class="bi bi-arrow-left"></i> Back
+        </button>
+        <h3 class="mb-0">Doctor Profile</h3>
+    </div>
+    {% if current_user.id == doctor.id %}
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+        <i class="bi bi-pencil-square"></i> Edit Profile
     </button>
-    <h3 class="mb-0">Doctor Profile</h3>
+    {% endif %}
 </div>
+
+<!-- Edit Profile Modal -->
+{% if current_user.id == doctor.id %}
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form onsubmit="editProfile(event)">
+                <input type="hidden" name="id" value="{{ doctor.id }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Name</label>
+                        <input type="text" class="form-control" name="username" value="{{ doctor.username }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" value="{{ doctor.email }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="experience" class="form-label">Experience (Years)</label>
+                        <input type="number" class="form-control" name="experience" value="{{ doctor.experience }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" name="description" rows="3">{{ doctor.description }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -77,13 +123,9 @@
                                     <td>{{ availability.end_time }}</td>
                                     {% if current_user.type == 'patient' %}
                                     <td>
-                                        <form
-                                            action="{{ url_for('doctor.book_appointment', availability_id=availability.id) }}"
-                                            method="POST" class="d-inline">
-                                            <button type="submit" class="btn btn-sm btn-primary">
-                                                <i class="bi bi-calendar-check"></i> Book
-                                            </button>
-                                        </form>
+                                        <button onclick="bookAppointment({{ availability.id }})" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-calendar-check"></i> Book
+                                        </button>
                                     </td>
                                     {% endif %}
                                 </tr>
@@ -145,11 +187,7 @@
                                     {% if current_user.type in ['doctor', 'admin'] %}
                                     <td>
                                         {% if appointment.status.value == 'Upcoming' %}
-                                        <form action="{{ url_for('doctor.cancel_appointment', id=appointment.id) }}"
-                                            method="POST" class="d-inline"
-                                            onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
-                                        </form>
+                                        <button onclick="cancelAppointment({{ appointment.id }})" class="btn btn-sm btn-outline-danger">Cancel</button>
                                         {% endif %}
                                     </td>
                                     {% endif %}
@@ -173,4 +211,81 @@
         </div>
     </div>
 </div>
+<script>
+    async function editProfile(event) {
+        event.preventDefault();
+        const form = event.target;
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+        
+        try {
+            const response = await fetch(`/api/doctors/${data.id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': "{{ csrf_token() }}"
+                },
+                body: JSON.stringify(data)
+            });
+            
+            if (response.ok) {
+                location.reload();
+            } else {
+                const result = await response.json();
+                alert(result.description || 'Failed to update profile');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred');
+        }
+    }
+
+    async function bookAppointment(availabilityId) {
+        try {
+            const response = await fetch('/api/appointments', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': "{{ csrf_token() }}"
+                },
+                body: JSON.stringify({ availability_id: availabilityId })
+            });
+            
+            if (response.ok) {
+                location.reload();
+            } else {
+                const result = await response.json();
+                alert(result.description || 'Failed to book appointment');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred');
+        }
+    }
+
+    async function cancelAppointment(id) {
+        if (!confirm('Are you sure you want to cancel this appointment?')) return;
+        
+        try {
+            const response = await fetch(`/api/appointments/${id}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': "{{ csrf_token() }}"
+                },
+                body: JSON.stringify({ action: 'cancel' })
+            });
+            
+            if (response.ok) {
+                location.reload();
+            } else {
+                const result = await response.json();
+                alert(result.description || 'Failed to cancel appointment');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred');
+        }
+    }
+</script>
 {% endblock %}
